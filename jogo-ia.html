@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Medieval - Terminal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #000;
+            padding: 20px;
+            color: #39ff14; /* Verde fósforo */
+            overflow: hidden;
+        }
+        
+        .scan-line {
+            position: absolute;
+            height: 2px;
+            width: 100%;
+            background: rgba(57, 255, 20, 0.3);
+            top: 0;
+            animation: scan 8s linear infinite;
+            z-index: 10;
+            pointer-events: none;
+        }
+        
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+        
+        .terminal {
+            background-color: #000;
+            border: 4px solid #39ff14;
+            border-radius: 5px;
+            padding: 25px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .terminal::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(transparent 50%, rgba(0, 30, 0, 0.3) 50%);
+            background-size: 100% 4px;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .terminal-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #39ff14;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px #39ff14;
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            color: #39ff14;
+            letter-spacing: 2px;
+        }
+        
+        #story {
+            background-color: rgba(0, 20, 0, 0.3);
+            border: 1px solid #39ff14;
+            padding: 20px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            font-size: 1.1rem;
+            min-height: 200px;
+            overflow-y: auto;
+            max-height: 300px;
+            text-shadow: 0 0 5px #39ff14;
+        }
+        
+        #story::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        #story::-webkit-scrollbar-thumb {
+            background: #39ff14;
+            border-radius: 5px;
+        }
+        
+        .prompt {
+            color: #39ff14;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        #choices {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background-color: #000;
+            color: #39ff14;
+            border: 2px solid #39ff14;
+            border-radius: 0;
+            padding: 12px 15px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            text-align: left;
+            transition: all 0.2s;
+            text-shadow: 0 0 5px #39ff14;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: "> ";
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background-color: #0a260a;
+            box-shadow: 0 0 15px #39ff14;
+        }
+        
+        button:active {
+            transform: translate(2px, 2px);
+        }
+        
+        #restart-btn {
+            display: block;
+            margin: 20px auto 0;
+            text-align: center;
+            width: 250px;
+            background-color: #002000;
+        }
+        
+        #restart-btn::before {
+            content: "↻ ";
+        }
+        
+        .blink {
+            animation: blink 1s steps(1) infinite;
+        }
+        
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+        
+        .game-over {
+            color: #ff3333;
+            font-weight: bold;
+            text-shadow: 0 0 5px #ff3333;
+        }
+        
+        .victory {
+            color: #39ff14;
+            font-weight: bold;
+            text-shadow: 0 0 10px #39ff14;
+        }
+        
+        .typewriter {
+            overflow: hidden;
+            white-space: nowrap;
+            margin: 0 auto;
+            animation: typing 3.5s steps(40, end);
+        }
+        
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        
+        @media (max-width: 600px) {
+            .terminal {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            #story {
+                font-size: 1rem;
+                padding: 15px;
+            }
+            
+            button {
+                padding: 10px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-line"></div>
+    
+    <div class="terminal">
+        <div class="terminal-header">
+            <h1>Aventura Medieval</h1>
+            <div class="subtitle">SISTEMA DE MISSÃO v1.0 - 1983</div>
+        </div>
+        
+        <div id="story">
+            <div class="typewriter">> INICIANDO SISTEMA...</div>
+            <div class="typewriter">> CARREGANDO AVENTURA...</div>
+            <div class="typewriter">> PRONTO PARA JOGAR.</div>
+        </div>
+        
+        <div class="prompt">SELECIONE SUA AÇÃO:</div>
+        <div id="choices"></div>
+        
+        <button id="restart-btn" style="display: none;">REINICIAR MISSÃO</button>
+    </div>
+
+    <script>
+        // Elementos do DOM
+        const storyElement = document.getElementById('story');
+        const choicesElement = document.getElementById('choices');
+        const restartButton = document.getElementById('restart-btn');
+        
+        // Estado do jogo
+        let currentStep = 0;
+        
+        // Estrutura da história
+        const story = [
+            {
+                narrative: `VOCÊ É UM CAVALEIRO REAL DO REINO DE ELDORIA. 
+A PRINCESA REAL FOI SEQUESTRADA POR UM DRAGÃO E LEVADA PARA AS MONTANHAS SOMBRIAS.
+
+VOCÊ CHEGOU À FLORESTA NEGRA, QUE LEVA ATÉ AS MONTANHAS. 
+A FLORESTA É PERIGOSA, COM CRIATURAS E BANDIDOS.
+
+COMO VOCÊ DESEJA PROSSEGUIR?`,
+                choices: [
+                    { text: "SEGUIR PELO CAMINHO PRINCIPAL (MAIS SEGURO, MAIS LONGO)", nextStep: 1 },
+                    { text: "ATRAVESSAR A FLORESTA DENSA (CURTO, MAS PERIGOSO)", nextStep: 2 },
+                    { text: "PROCURAR UMA CAVERNA PARA DESCANSAR (PREPARAR-SE MELHOR)", nextStep: 3 }
+                ]
+            },
+            {
+                narrative: `VOCÊ SEGUE PELO CAMINHO PRINCIPAL. 
+APÓS ALGUMAS HORAS, VOCÊ ENCONTRA UMA CARRUAGEM QUEBRADA. 
+UMA FAMÍLIA NOBRE FOI ATACADA POR BANDIDOS.
+
+O SENHOR IDOSO OFERECE UMA RECOMPENSA GENEROSA SE VOCÊ OS ESCOLtar ATÉ A CIDADE PRÓXIMA.
+
+O QUE VOCÊ FAZ?`,
+                choices: [
+                    { text: "ACEITAR A MISSÃO E ESCOLtar A FAMÍLIA (GANHAR RECOMPENSA)", nextStep: 4 },
+                    { text: "RECUSAR GENTILMENTE E CONTINUAR SUA MISSÃO PRINCIPAL", nextStep: 5 },
+                    { text: "PEDIR RECOMPENSA ANTECIPADA ANTES DE AJUDAR", nextStep: 6 }
+                ]
+            },
+            {
+                narrative: `VOCÊ SE AVENTURA PELA FLORESTA DENSA. 
+OS SONS DA NOITE ECOAM AO SEU REDOR. 
+DE REPENTE, VOCÊ OUVE UM BARULHO ESTRANHO ATRÁS DE UMA MOITA.
+
+O QUE VOCÊ FAZ?`,
+                choices: [
+                    { text: "INVESTIGAR O BARULHO CUIDADOSAMENTE", nextStep: 7 },
+                    { text: "IGNORAR O BARULHO E ACELERAR O PASSO", nextStep: 8 },
+                    { text: "SUBIR EM UMA ÁRVORE PARA OBSERVAR MELHOR", nextStep: 9 }
+                ]
+            },
+            {
+                narrative: `VOCÊ ENCONTRA UMA CAVERNA PRÓXIMA E DECIDE DESCANSAR. 
+ENQUANTO DESCANSA, OUVE UM GEMIDO FRACO VINDO DO FUNDO DA CAVERNA. 
+VOCÊ ENCONTRA UM ANÃO FERIDO, PRESO SOB ROCHAS.
+
+QUAL SUA AÇÃO?`,
+                choices: [
+                    { text: "AJUDAR O ANÃO A SE LIBERTAR IMEDIATAMENTE", nextStep: 10 },
+                    { text: "PROCURAR POR PERIGOS ANTES DE AJUDAR", nextStep: 11 },
+                    { text: "DEIXAR O ANÃO E FOCAR NA SUA MISSÃO", nextStep: 12 }
+                ]
+            },
+            // Finais a partir daqui
+            {
+                narrative: `VOCÊ ESCOLta A FAMÍLIA EM SEGURANÇA ATÉ A CIDADE. 
+COMO RECOMPENSA, O NOBRE LHE DÁ UM CAVALO VELOZ E PROVISÕES. 
+COM ESSES RECURSOS, VOCÊ CHEGA RAPIDAMENTE ÀS MONTANHAS SOMBRIAS.
+
+<span class="victory">VOCÊ LOCALIZA A CAVERNA DO DRAGÃO E RESGATA A PRINCESA. 
+O REI RECOMPENSA VOCÊ COM TERRAS E UM TÍTULO DE NOBREZA.
+
+MISSÃO CUMPRIDA - VITÓRIA!</span>`,
+                choices: []
+            },
+            {
+                narrative: `VOCÊ CONTINUA SUA JORNADA, MAS À NOITE É SURPREENDIDO POR BANDIDOS. 
+ROUBAM SEU CAVALO E PROVISÕES. A PÉ E SEM COMIDA, VOCÊ DEMORA SEMANAS PARA CHEGAR.
+
+<span class="game-over">AO CHEGAR, O DRAGÃO JÁ DEIXOU O LOCAL, LEVANDO A PRINCESA. 
+VOCÊ FALHOU EM SUA MISSÃO.
+
+FIM DE JOGO.</span>`,
+                choices: []
+            },
+            {
+                narrative: `O NOBRE FICA OFENDIDO COM SUA LACK DE CAVALHEIRISMO. 
+SEUS GUARDAS REMANESCENTES, EMBORA FERIDOS, SE POSICIONAM DE MANEIRA AMEAÇADORA.
+
+<span class="game-over">VOCÊ É FORÇADO A RECUAR E PERDE TEMPO VALIOSO. 
+QUANDO FINALMENTE CHEGA ÀS MONTANHAS, O DRAGÃO JÁ PARTIU.
+
+FIM DE JOGO.</span>`,
+                choices: []
+            },
+            {
+                narrative: `VOCÊ INVESTIGA CUIDADOSAMENTE O BARULHO E ENCONTRA UM FILHOTE DE LOBO PRESO. 
+VOCÊ O LIBERTA E TRATA SEUS FERIMENTOS. O LOBO PARECE GRATO E SEGUE VOCÊ.
+
+MAIS TARDE, QUANDO VOCÊ É ATACADO POR GOBLINS, O LOBO O AJUDA NA LUTA. 
+COM SUA AJUDA, VOCÊ CHEGA RAPIDAMENTE ÀS MONTANHAS.`,
+                choices: [
+                    { text: "CONTINUAR DIRETO PARA A CAVERNA DO DRAGÃO", nextStep: 13 },
+                    { text: "DESCANSAR ANTES DO CONFRONTO FINAL", nextStep: 14 }
+                ]
+            },
+            {
+                narrative: `VOCÊ IGNORA O BARULHO E ACELERA O PASSO. 
+DE REPENTE, VOCÊ CAI EM UMA ARMAÇÃO ESCONDIDA, PERFURANDO SEU PÉ EM ESTACAS AFIADAS.
+
+<span class="game-over">FERIDO E INCAPAZ DE CONTINUAR, VOCÊ FICA PRESO NA FLORESTA. 
+CRIATURAS HOSTIS O ENCONTRAM POUCAS HORAS DEPOIS.
+
+FIM DE JOGO.</span>`,
+                choices: []
+            },
+            {
+                narrative: `DA ÁRVORE, VOCÊ AVISTA UM GRUPO DE GOBLINS PREPARANDO UMA EMBOSCADA. 
+VOCÊ CONSEGUE EVITÁ-LOS E ENCONTRAR UM ATALHO SEGURO.
+
+SUA VISÃO PRIVILEGIADA TAMBÉM REVELA UM CAMINHO MAIS RÁPIDO ATRAVÉS DA FLORESTA.`,
+                choices: [
+                    { text: "SEGUIR PELO ATALHO RÁPIDO", nextStep: 15 },
+                    { text: "VOLTAR PARA ALERTAR OUTROS VIAJANTES", nextStep: 16 }
+                ]
+            },
+            {
+                narrative: `VOCÊ AJUDA O ANÃO A SE LIBERTAR. 
+ELE SE APRESENTA COMO BORIN, UM FERREIO. 
+EM GRATIDÃO, ELE AFIA SUA ESPADA E CONSERTA SUA ARMADURA.
+
+COM EQUIPAMENTOS MELHORADOS, VOCÊ ESTÁ MAIS PREPARADO PARA ENFRENTAR O DRAGÃO.`,
+                choices: [
+                    { text: "CONTINUAR DIRETO PARA AS MONTANHAS", nextStep: 17 },
+                    { text: "AJUDAR BORIN A VOLTAR PARA SUMA VILA PRIMEIRO", nextStep: 18 }
+                ]
+            },
+            {
+                narrative: `VOCÊ PROCURA POR PERIGOS E ENCONTRA UMA PASSAGEM SECRETA. 
+A PASSAGEM LEVA A UMA CÂMARA COM ARMAS ÉLFICAS ANTIGAS EM EXCELENTE ESTADO.
+
+<span class="victory">COM ESTAS ARMAS PODEROSAS, VOCÊ DERROTA O DRAGÃO FACILMENTE. 
+VOCÊ É ACLAMADO COMO HERÓI DO REINO.
+
+MISSÃO CUMPRIDA - VITÓRIA!</span>`,
+                choices: []
+            },
+            {
+                narrative: `VOCÊ DEIXA O ANÃO PARA TRÁS E CONTINUA SUA JORNADA. 
+NA SAÍDA DA CAVERNA, VOCÊ É SURPREENDIDO POR TROLLS.
+
+<span class="game-over">SEM A AJUDA DO ANÃO, VOCÊ É SUPERADO EM NÚMERO E FORÇA.
+
+FIM DE JOGO.</span>`,
+                choices: []
+            },
+            {
+                narrative: `VOCÊ E SEU COMPANHEIRO LOBO CHEGAM À CAVERNA DO DRAGÃO. 
+O LOBO DISTRAI A CRIATURA ENQUANTO VOCÊ RESGATA A PRINCESA.
+
+<span class="victory">VOCÊS ESCAPAM POR POUCO. 
+O REI CONCEDE A VOCÊ UM TÍTULO DE NOBREZA E TERRAS.
+
+MISSÃO CUMPRIDA - VITÓRIA!</span>`,
+                choices: []
+            },
+            {
+                narrative: `VOCÊ PARA PARA DESCANSAR, MAS O DRAGÃO SAI PARA CAÇAR E QUASE O DETECTA. 
+VOCÊ SE ESCONDE, MAS PERDE A OPORTUNIDADE DE SURPREENDÊ-LO.
+
+<span class="game-over">AGORA ALERTA, O DRAGÃO FORTALECE SUAS DEFESAS. 
+TORNANDO IMPOSSÍVEL RESGATAR A PRINCESA.
+
+FIM DE JOGO.</span>`,
+                choices: []
+            },
+            {
+                narrative: `O ATALHO O LEVA RAPIDAMENTE ÀS MONTANHAS SOMBRIAS. 
+VOCÊ ENCONTRA A CAVERNA DO DRAGÃO E OBSERVA SEUS MOVIMENTOS.
+
+<span class="victory">VOCÊ RESGATA A PRINCESA COM SUCESSO ENQUANTO O DRAGÃO DORME. 
+VOLTA AO CASTELO COMO HERÓI.
+
+MISSÃO CUMPRIDA - VITÓRIA!</span>`,
+                choices: []
+            },
+            {
+                narrative: `VOCÊ VOLTA PARA ALERTAR OS VIAJANTES, MAS PERDE UM DIA PRECIOSO. 
+QUANDO CHEGA ÀS MONTANHAS, O DRAGÃO JÁ LEVOU A PRINCESA PARA OUTRO LOCAL.
+
+<span class="game-over">SUA MISSÃO FRACASSA, EMBORA VOCÊ SEJA ELOGIADO POR TENTAR AJUDAR OUTROS.
+
+FIM DE JOGO.</span>`,
+                choices: []
+            },
+            {
+                narrative: `COM SEUS EQUIPAMENTOS MELHORADOS, VOCÊ ENFRENTA O DRAGÃO EM COMBATE DIRETO. 
+APÓS UMA BATALHA ÉPICA, VOCÊ EMERGE VITORIOSO.
+
+<span class="victory">VOCÊ RETORNA AO CASTELO COM A CABEÇA DO DRAGÃO E A PRINCESA SALVA. 
+TORNA-SE A LENDA DO REINO.
+
+MISSÃO CUMPRIDA - VITÓRIA!</span>`,
+                choices: []
+            },
+            {
+                narrative: `VOCÊ AJUDA BORIN A VOLTAR PARA SUA VILA, PERDENDO DOIS DIAS PRECIOSOS. 
+QUANDO CHEGA ÀS MONTANHAS, O DRAGÃO JÁ PARTIU.
+
+<span class="game-over">SUA BONDADE É RECONHECIDA, MAS VOCÊ FALHA EM SUA MISSÃO PRINCIPAL.
+
+FIM DE JOGO.</span>`,
+                choices: []
+            }
+        ];
+        
+        // Iniciar o jogo
+        function startGame() {
+            currentStep = 0;
+            restartButton.style.display = 'none';
+            showStep(currentStep);
+        }
+        
+        // Mostrar passo atual
+        function showStep(step) {
+            const stepData = story[step];
+            
+            // Efeito de máquina de escrever
+            storyElement.innerHTML = "";
+            const text = stepData.narrative;
+            let i = 0;
+            const speed = 20;
+            
+            function typeWriter() {
+                if (i < text.length) {
+                    storyElement.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, speed);
+                } else {
+                    // Após terminar de digitar, mostrar as escolhas
+                    choicesElement.innerHTML = '';
+                    
+                    if (stepData.choices.length > 0) {
+                        stepData.choices.forEach(choice => {
+                            const button = document.createElement('button');
+                            button.textContent = choice.text;
+                            button.addEventListener('click', () => {
+                                currentStep = choice.nextStep;
+                                showStep(currentStep);
+                            });
+                            choicesElement.appendChild(button);
+                        });
+                    } else {
+                        restartButton.style.display = 'block';
+                    }
+                }
+            }
+            
+            typeWriter();
+        }
+        
+        // Configurar botão de reinício
+        restartButton.addEventListener('click', startGame);
+        
+        // Iniciar o jogo quando a página carregar
+        window.onload = function() {
+            setTimeout(startGame, 2000); // Pequeno atraso para o efeito inicial
+        };
+    </script>
+</body>
+</html> 
